@@ -12,9 +12,14 @@ jobs:
 
       - name: Lint all PHP files with PHP 8.5
         run: |
-          for f in $(git ls-files '*.php' '*.htn'); do
-            docker run --rm -v "$PWD:/app" -w /app php:8.5-cli php -d error_reporting=-1 -l "$f" 2>&1 | grep -v '^No syntax errors' && exit 1 || true
-          done
+          docker pull -q php:8.5-cli
+          docker run --rm -v "$PWD:/app" -w /app php:8.5-cli sh -c '
+            rc=0
+            for f in $(find . -name "*.php" -o -name "*.htn"); do
+              out=$(php -d error_reporting=-1 -l "$f" 2>&1)
+              echo "$out" | grep -q "^No syntax errors" || { echo "$out"; rc=1; }
+            done
+            exit $rc'
 
       - name: Start game (docker compose)
         run: docker compose up -d --build --wait
