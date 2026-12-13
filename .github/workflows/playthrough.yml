@@ -30,6 +30,8 @@ jobs:
 
       - name: Install Playwright
         run: |
+          # unrelated third-party apt sources on the runner image can break apt-get update
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           npm install --no-save playwright
           npx playwright install --with-deps chromium
 
