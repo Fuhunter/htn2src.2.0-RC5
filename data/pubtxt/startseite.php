@@ -1,9 +1,13 @@
 <div class="content" id="public"><h2>Willkommen bei HackTheNet</h2>
 
 <?php
-$s1="checked=\"checked\" ";
-if(substr_count(($_COOKIE['htnLoginData4']),"|")==2) {	list($server,$usrname,$pwd)=explode("|",$_COOKIE['htnLoginData4']);	eval("\$s$server='checked=\"checked\" ';");
-	$usrname="value=\"$usrname\" ";	$pwd="value=\"[xpwd]\" ";	$sv="checked=\"checked\" ";}
+$usrname=''; $pwd=''; $sv='';
+$cookie=(string)($_COOKIE['htnLoginData5'] ?? '');
+if(substr_count($cookie,'|')==1) {
+  list($cserver,$cnick)=explode('|',$cookie);
+  $usrname='value="'.htmlspecialchars($cnick, ENT_QUOTES, 'UTF-8').'" ';
+  $sv='checked="checked" ';
+}
 echo $notif;
 ?>
 

@@ -21,7 +21,7 @@ function server_update_points($server) {
 
 global $no_ranking_clusters;
 
-mysql_select_db(dbname($server));
+db_select_db(dbname($server));
 file_put('data/calc-stat.dat','Berechnung von Server $server ...');
 
 ignore_user_abort(0);
@@ -33,18 +33,18 @@ $clusters=array();
 
 $current=0;
 $u_result=db_query('SELECT * FROM users');
-$total=mysql_num_rows($u_result);
-while($user=mysql_fetch_assoc($u_result)):
+$total=db_num_rows($u_result);
+while($user=db_fetch_assoc($u_result)):
   $current++;
   $upoints=0;
   if($current % 100 == 0) file_put('data/calc-stat.dat','Berechnung von Server '.$server.' ... '.$current.' / '.$total);
   
-  $pc_result=db_query('SELECT * FROM pcs WHERE owner=\''.mysql_escape_string($user['id']).'\';');
-  $pc_cnt=mysql_num_rows($pc_result);
-  while($pc=mysql_fetch_assoc($pc_result)):
+  $pc_result=db_query('SELECT * FROM pcs WHERE owner=\''.db_escape($user['id']).'\';');
+  $pc_cnt=db_num_rows($pc_result);
+  while($pc=db_fetch_assoc($pc_result)):
     processupgrades($pc);
     $pcpoints=getpcpoints($pc,'bydata');
-    db_query('UPDATE pcs SET points=\''.mysql_escape_string($pcpoints).'\' WHERE id=\''.mysql_escape_string($pc['id']).'\';');
+    db_query('UPDATE pcs SET points=\''.db_escape($pcpoints).'\' WHERE id=\''.db_escape($pc['id']).'\';');
     $upoints+=$pcpoints;
   endwhile;
 
@@ -59,7 +59,7 @@ while($user=mysql_fetch_assoc($u_result)):
     #db_query($sql);
   #endforeach;
 
-  $c=$user[cluster];
+  $c=$user['cluster'];
   if($c!='' && $c!=0) {
     #$r=db_query('SELECT id FROM clusters WHERE id=\''.mysql_escape_string($c).'\' LIMIT 1');
     #if(mysql_num_rows($r)>0) {
@@ -69,15 +69,15 @@ while($user=mysql_fetch_assoc($u_result)):
     #}
   }
 
-  if(is_noranKINGuser($user[id])==false && $user[id]!=6249 && $user[id]!=19061)
-    $rank[$user[id].';'.$user[name].';'.$user[cluster]]=$upoints;
+  if(is_noranKINGuser($user['id'])==false && $user['id']!=6249 && $user['id']!=19061)
+    $rank[$user['id'].';'.$user['name'].';'.$user['cluster']]=$upoints;
   else
-    db_query('UPDATE users SET points=\''.mysql_escape_string($upoints).'\',rank=\'0\' WHERE id=\''.mysql_escape_string($user[id]).'\';');
+    db_query('UPDATE users SET points=\''.db_escape($upoints).'\',`rank`=\'0\' WHERE id=\''.db_escape($user['id']).'\';');
 endwhile;
 
 #$pcinfo=gettableinfo('pcs',dbname($server));
 #file_put('data/_server'.$server.'/pc-count.dat', $pcinfo[Rows]);
-file_put('data/_server'.$server.'/user-count.dat', mysql_num_rows($u_result));
+file_put('data/_server'.$server.'/user-count.dat', db_num_rows($u_result));
 
 ignore_user_abort(0);
 file_put('data/calc-stat.dat','Berechnung von Server '.$server.' ... Berechnung abgeschlossen: Schreiben in DB ...');
@@ -85,42 +85,42 @@ file_put('data/calc-stat.dat','Berechnung von Server '.$server.' ... Berechnung 
 arsort($rank);
 db_query('TRUNCATE TABLE rank_users'); # Tabelle leeren
 #$platz=0;
-while(list($dat,$points)=each($rank)):
+foreach($rank as $dat=>$points):
   #$platz++;
   $dat=explode(';', $dat);
   $dat[2]=(int)$dat[2];
-  db_query('INSERT INTO rank_users VALUES(0, '.mysql_escape_string($dat[0]).', \''.mysql_escape_string($dat[1]).'\', '.mysql_escape_string($points).', '.mysql_escape_string($dat[2]).');');
-  db_query('UPDATE users SET points='.mysql_escape_string($points).', rank='.mysql_insert_id().' WHERE id='.mysql_escape_string($dat[0]).' LIMIT 1;');
-endwhile;
+  db_query('INSERT INTO rank_users VALUES(0, '.db_escape($dat[0]).', \''.db_escape($dat[1]).'\', '.db_escape($points).', '.db_escape($dat[2]).');');
+  db_query('UPDATE users SET points='.db_escape($points).', `rank`='.db_insert_id().' WHERE id='.db_escape($dat[0]).' LIMIT 1;');
+endforeach;
 
 #file_put('data/_server'.$server.'/rank-user-count.dat', count($rank));
 
 db_query('TRUNCATE TABLE rank_clusters'); # Tabelle leeren
 
 unset($b); settype($b,'array');
-while(list($bez,$val)=each($clusters)):
-  $b[$bez]=$clusters[$bez][points];
-endwhile;
+foreach($clusters as $bez=>$val):
+  $b[$bez]=$clusters[$bez]['points'];
+endforeach;
 
 arsort($b);
 unset($c); settype($c,'array');
-while(list($bez,$val)=each($b)):
-  $c[$bez][points]=$val;
-  $c[$bez][pcs]=$clusters[$bez][pcs];
-  $c[$bez][members]=$clusters[$bez][members];
-endwhile;
+foreach($b as $bez=>$val):
+  $c[$bez]['points']=$val;
+  $c[$bez]['pcs']=$clusters[$bez]['pcs'];
+  $c[$bez]['members']=$clusters[$bez]['members'];
+endforeach;
 
-while(list($bez,$dat)=each($c)) {
+foreach($c as $bez=>$dat) {
   $bez=substr($bez,1);
-  $av_p=round($dat[points]/$dat[members],2);
-  $av_pcs=round($dat[pcs]/$dat[members],2);
+  $av_p=round($dat['points']/$dat['members'],2);
+  $av_pcs=round($dat['pcs']/$dat['members'],2);
   
   // SUCCESS RATE CALCULATION START
     $cluster=getcluster($bez);
 
-    $total=$cluster[srate_total_cnt];
-    $scnt=$cluster[srate_success_cnt];
-    $ncnt=$cluster[srate_noticed_cnt];
+    $total=$cluster['srate_total_cnt'];
+    $scnt=$cluster['srate_success_cnt'];
+    $ncnt=$cluster['srate_noticed_cnt'];
     if($total>0) {
 
         $psucceeded=$scnt * 100 / $total;
@@ -132,8 +132,8 @@ while(list($bez,$dat)=each($c)) {
     } else $srate=0;
   // SUCCESS RATE CALCULATION END
   
-  if($bez!=$no_ranking_clusters) db_query('INSERT INTO rank_clusters VALUES(0,\''.mysql_escape_string($bez).'\',\''.mysql_escape_string($dat[members]).'\',\''.mysql_escape_string($dat[points]).'\',\''.mysql_escape_string($av_p).'\',\''.mysql_escape_string($dat[pcs]).'\',\''.mysql_escape_string($av_pcs).'\',\''.mysql_escape_string($srate).'\');');
-  db_query('UPDATE clusters SET points=\''.mysql_escape_string($dat[points]).'\',rank=\''.mysql_insert_id().'\' WHERE id=\''.mysql_escape_string($bez).'\' LIMIT 1;');
+  if($bez!=$no_ranking_clusters) db_query('INSERT INTO rank_clusters VALUES(0,\''.db_escape($bez).'\',\''.db_escape($dat['members']).'\',\''.db_escape($dat['points']).'\',\''.db_escape($av_p).'\',\''.db_escape($dat['pcs']).'\',\''.db_escape($av_pcs).'\',\''.db_escape($srate).'\');');
+  db_query('UPDATE clusters SET points=\''.db_escape($dat['points']).'\',`rank`=\''.db_insert_id().'\' WHERE id=\''.db_escape($bez).'\' LIMIT 1;');
 }
 
 file_put('data/calc-stat.dat','Gleich fertig!!!');
