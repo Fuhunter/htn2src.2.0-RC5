@@ -775,7 +775,7 @@ if(trim(($_POST['pc'.$a[$i]] ?? ''))!='') {
   $n=trim(($_POST['pc'.$a[$i]] ?? ''));
   if(strlen($n)>1 && strlen($n)<=30) {
     $xpc=GetPC($a[$i]);
-    $xpc['name']=$n;
+    $xpc['name']=safeentities($n);
     savepc($a[$i],$xpc);
   }
 }
