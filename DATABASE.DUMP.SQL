@@ -11,7 +11,7 @@
 # 
 SET SESSION sql_mode='NO_ENGINE_SUBSTITUTION';
 SET NAMES utf8mb4;
-CREATE DATABASE `htn_server1` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS `htn_server1` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE htn_server1;
 
 # --------------------------------------------------------

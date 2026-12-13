@@ -306,7 +306,7 @@ $box=($_REQUEST['type'] ?? '');
 $s=getcheckedmail_str($box);
 db_query('DELETE FROM mails WHERE '.$s.';');
 newmailcount(true);
-header('Location: mail.htn?m='.($_REQUEST['redir'] ?? '').'&sid='.$sid.'&ok='.urlencode('Die gew&auml;hlten Mails wurden gel&ouml;scht.'));
+header('Location: mail.htn?m='.urlencode(($_REQUEST['redir'] ?? '')).'&sid='.$sid.'&ok='.urlencode('Die gew&auml;hlten Mails wurden gel&ouml;scht.'));
 break;
 
 case 'archive': //------------------------- ARCHIVE -------------------------------
@@ -320,7 +320,7 @@ if($cnt<getmaxmails('arc')) {
 } else {
   $error='Das Archiv ist voll. Es k&ouml;nnen maximal '.getmaxmails('arc').' Mails gelagert werden.';
 }
-header('Location: mail.htn?m='.($_REQUEST['redir'] ?? '').'&sid='.$sid.'&'.($ok!='' ? 'ok='.urlencode($ok) : 'error='.urlencode($error)));
+header('Location: mail.htn?m='.urlencode(($_REQUEST['redir'] ?? '')).'&sid='.$sid.'&'.($ok!='' ? 'ok='.urlencode($ok) : 'error='.urlencode($error)));
 break;
 
 case 'markread': //------------------------- Mark Read -------------------------------
@@ -328,7 +328,7 @@ $box=($_REQUEST['type'] ?? '');
 $s=getcheckedmail_str($box);
 db_query('UPDATE mails SET xread=\'yes\' WHERE '.$s.';');
 newmailcount(true);
-header('Location: mail.htn?m='.($_REQUEST['redir'] ?? '').'&sid='.$sid.'&ok='.urlencode('Die gew&auml;hlten Mails wurden als gelesen markiert.'));
+header('Location: mail.htn?m='.urlencode(($_REQUEST['redir'] ?? '')).'&sid='.$sid.'&ok='.urlencode('Die gew&auml;hlten Mails wurden als gelesen markiert.'));
 break;
 
 case 'markunread': //------------------------- Mark Unread -------------------------------
@@ -336,7 +336,7 @@ $box=($_REQUEST['type'] ?? '');
 $s=getcheckedmail_str($box);
 db_query('UPDATE mails SET xread=\'no\' WHERE '.$s.';');
 newmailcount(true);
-header('Location: mail.htn?m='.($_REQUEST['redir'] ?? '').'&sid='.$sid.'&ok='.urlencode('Die gew&auml;hlten Mails wurden als ungelesen markiert.'));
+header('Location: mail.htn?m='.urlencode(($_REQUEST['redir'] ?? '')).'&sid='.$sid.'&ok='.urlencode('Die gew&auml;hlten Mails wurden als ungelesen markiert.'));
 break;
 
 case 'sendmail': //------------------------- SENDMAIL -------------------------------

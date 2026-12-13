@@ -49,6 +49,11 @@ foreach($_REQUEST as $bez=>$val) $_REQUEST[$bez]=rem_esc_chars($val);
 reset($_POST); reset($_REQUEST); reset($_GET); */
 
 $notif='';
+
+# Laufzeit-Verzeichnisse anlegen, falls sie fehlen (leere Ordner sind nicht im Git)
+foreach(array('data/login','data/regtmp','data/_server1/tmp','data/_server1/usrimgs') as $htn_dir) {
+  if(!is_dir($htn_dir)) @mkdir($htn_dir, 0777, true);
+}
 if ( file_exists('data/mysql-backup-prepare.txt')== true ) {
   $notif='<div class="work">
 <h3>Server-Arbeiten</h3>
@@ -281,7 +286,7 @@ $cnt=0;
 $h=@opendir($verz);
 if(!$h) return 0;
 while($fn=readdir($h)) {
-if(is_file($verz.'/'.$fn)) $cnt++;
+if(is_file($verz.'/'.$fn) && substr($fn,0,1)!='.') $cnt++;
 }
 closedir($h);
 return $cnt;
@@ -434,7 +439,7 @@ function cleardir($verz) { // ----------------- CLEAR DIR ----------------
 $h=@opendir($verz);
 if(!$h) return;
 while($fn=@readdir($h)) {
-  if(@is_file($verz.'/'.$fn)) {
+  if(@is_file($verz.'/'.$fn) && substr($fn,0,1)!='.') {
     @unlink($verz.'/'.$fn);
   }
 }

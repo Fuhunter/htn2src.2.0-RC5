@@ -357,8 +357,9 @@ break;
 
 case 'savefincances': //------------------------- SAVE FINANCES -------------------------------
 if($usr['clusterstat']==CS_ADMIN || $usr['clusterstat']==CS_COADMIN) {
-$tax=($_REQUEST['tax'] ?? '');
-if(is_long((int)$tax)) {
+$tax=trim((string)($_REQUEST['tax'] ?? ''));
+if(preg_match('/^[0-9]+$/',$tax)) {
+  $tax=(int)$tax;
   $cluster['events']=nicetime4().' [usr='.$usrid.']'.$usr['name'].'[/usr] setzt Mitgliedsbeitrag auf '.$tax.' Credits pro Tag'.LF.$cluster['events'];
   db_query('UPDATE clusters SET events=\''.db_escape($cluster['events']).'\',tax='.db_escape($tax).' WHERE id='.db_escape($clusterid));
   header('Location: cluster.htn?page=finances&sid='.$sid.'&ok='.urlencode('Die &Auml;nderungen wurden &uuml;bernommen.'));

@@ -99,7 +99,7 @@ echo '<p><b>Geld: '.$bucks.' Credits</b></p><br />
 <table>
 <tr><th>Angriffs-Script erstellen</th></tr>
 <tr><td>
-<textarea name="code" cols=70 rows=6>'.($_POST['code'] ?? '').'</textarea>'.$bigacc.'
+<textarea name="code" cols=70 rows=6>'.htmlspecialchars(($_POST['code'] ?? '')).'</textarea>'.$bigacc.'
 </td></tr>
 <tr><th><input type="hidden" name="pcid" value="'.$pcid.'" />
 <input type="reset" value="  Reset  " /> <input type=submit value=" Weiter " /></th></tr>

@@ -42,7 +42,7 @@ exit;
       $h=opendir($verz);
       while($fn=readdir($h))
       {
-        if(is_file($verz.'/'.$fn)) {
+        if(is_file($verz.'/'.$fn) && substr($fn,0,1)!='.') {
           if(fileatime($verz.'/'.$fn)+30*60 <= $ts) @unlink($verz.'/'.$fn);
         }
       }

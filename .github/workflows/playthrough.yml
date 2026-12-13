@@ -1,0 +1,42 @@
+name: Playthrough (PHP 8.5 / MySQL 8.4)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  playthrough:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint all PHP files with PHP 8.5
+        run: |
+          for f in $(git ls-files '*.php' '*.htn'); do
+            docker run --rm -v "$PWD:/app" -w /app php:8.5-cli php -d error_reporting=-1 -l "$f" 2>&1 | grep -v '^No syntax errors' && exit 1 || true
+          done
+
+      - name: Start game (docker compose)
+        run: docker compose up -d --build --wait
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Play the game in a browser
+        run: HTN_URL=http://localhost:8080/ node tests/playthrough.js
+
+      - name: No PHP errors, warnings or deprecations
+        if: always()
+        run: |
+          docker compose logs web > web.log
+          if grep -E "PHP (Fatal|Warning|Notice|Deprecated|Parse)" web.log; then exit 1; fi
+
+      - name: Logs
+        if: failure()
+        run: docker compose logs
