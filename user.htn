@@ -3,6 +3,7 @@
 define('IN_HTN',1);
 $FILE_REQUIRES_PC=FALSE;
 include('ingame.php');
+$avatar=$bigacc=$gb=$hp=$locked=$ort=$pchw=$statx=''; # PHP 8: Variablen initialisieren
 
 $action=($_REQUEST['page'] ?? '');
 if($action=='') $action=($_REQUEST['mode'] ?? '');
@@ -342,10 +343,10 @@ $usr['usrimg_fmt']=$usrimg_fmt;
 saveuserdata();
 header('Location: user.htn?a=config&sid='.$sid.'&ok='.urlencode('Die &Auml;nderungen wurden gespeichert.'));
 } else {
-site_header('Optionen'); body_start(); echo '<h2>Optionen</h2>';
+createlayout_top('HackTheNet - Optionen'); echo '<div class="content" id="settings"><h2>Optionen</h2>';
 echo '<div class=error>FEHLER:<br />'.$msg.'<br /><br />';
 echo 'Aufgrund dieser Fehler wurden die &Auml;nderungen <i>nicht</i> &uuml;bernommen!</div>';
-echo '</div>'; site_footer(); }
+echo '</div>'; createlayout_bottom(); }
 
 }
 
@@ -399,7 +400,7 @@ if(preg_match('~^https?://.*~i',(string)$a['homepage'])) {
   $hp=safeentities($hp);
   $hp='<tr>'.LF.'<th>Homepage:</th><td><a href="'.$hp.'">'.safeentities($a['homepage']).'</a></td>'.LF.'</tr>'."\n";
 }
-$descr=nl2br($a['infotext']);
+$descr=nl2br((string)$a['infotext']);
 $c=$a['cluster'];
 if($c!=false) {
   $c=getcluster($c);

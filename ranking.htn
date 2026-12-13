@@ -3,6 +3,7 @@
 define('IN_HTN',1);
 $FILE_REQUIRES_PC=FALSE;
 include('ingame.php');
+$backwards=$cinfo=$forwards=$hf=$xxx=''; # PHP 8: Variablen initialisieren
 
 $action=($_REQUEST['page'] ?? '');
 if($action=='') $action=($_REQUEST['mode'] ?? '');
@@ -77,12 +78,13 @@ if($type=='user') {
       $uname=$data['name'];
       $c=$data['cluster'];
       $points=$data['points'];
-      if(isset($cluster_cache[$c])==false) {
-        $c=getcluster($c);
-        $cluster_cache[$c['id']]=$c;
-      } elseif($c!='') $c=$cluster_cache[$c];
-      else $c=false;
-      $ccode=$c['code'];
+      $cid_=(int)$c;
+      if($cid_==0) $c=false;
+      else {
+        if(!isset($cluster_cache[$cid_])) $cluster_cache[$cid_]=getcluster($cid_);
+        $c=$cluster_cache[$cid_];
+      }
+      $ccode=($c!==false ? $c['code'] : '');
 
       if($uid==$udat['id']) {
         $platz='<strong>'.$platz.'</strong>';

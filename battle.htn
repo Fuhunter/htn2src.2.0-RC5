@@ -122,7 +122,7 @@ echo '<div class="content" id="attacks">';
 echo '<h2>Operation Center</h2>';
 echo '<div id="attacks-attack2">';
 
-$emsg=''; $opt=''; $e='';
+$emsg=''; $opt=''; $e=''; $msg='';
 $target=''; $scan=0; $trojan=0; $smash=0; $block=0; $hijack=0; $king=0;
 
 $code=str_replace(chr(9),'',($_POST['code'] ?? ''));
@@ -135,24 +135,24 @@ for($i=0;$i<count($lines);$i++) {
     $lines[$i]=explode(' ',trim($lines[$i]," \n\r\x0b\0\t"));
     switch(strtoupper($lines[$i][0])) {
 
-      case 'TARGET': $target=$lines[$i][1]; break;
+      case 'TARGET': $target=($lines[$i][1] ?? ''); break;
 
       case 'REMOTE':
-        switch(strtoupper(trim($lines[$i][1])))
+        switch(strtoupper(trim($lines[$i][1] ?? '')))
         {
         case 'SCAN': $scan=1; break;
-        case 'SMASH': $smash=1; $opt=trim($lines[$i][2]); break;
+        case 'SMASH': $smash=1; $opt=trim($lines[$i][2] ?? ''); break;
         case 'BLOCK': $block=1; break;
         case 'HIJACK': $hijack=1; break;
         default:
-          $emsg.='Unbekannter Befehl: <i>'.join($lines[$i],' ').'</i><br />';
+          $emsg.='Unbekannter Befehl: <i>'.htmlspecialchars(join(' ',$lines[$i])).'</i><br />';
         break;
         }
       break;
 
       case 'TROJAN':
         $trojan=1;
-        $opt=trim($lines[$i][1]).' '.trim($lines[$i][2]);
+        $opt=trim($lines[$i][1] ?? '').' '.trim($lines[$i][2] ?? '');
       break;
 
       case 'KING':
@@ -160,7 +160,7 @@ for($i=0;$i<count($lines);$i++) {
       break;
 
       case 'MSG':
-      $s=trim($lines[$i][1]);
+      $s=trim($lines[$i][1] ?? '');
       if(substr($s,0,1)=='{') {
         $lines[$i]=join(' ',$lines[$i])."\n";
         $msg=substr($lines[$i],1);;
@@ -174,7 +174,7 @@ for($i=0;$i<count($lines);$i++) {
             break;
           } else $msg.=$aa;
         }
-        if(msg!='') {
+        if($msg!='') {
           $msg=substr($msg,3);
           $msg=substr($msg,0,strpos($msg,'}'));
         }
@@ -182,7 +182,7 @@ for($i=0;$i<count($lines);$i++) {
       break;
 
       default:
-        $emsg.='Unbekannter Befehl: <i>'.join($lines[$i],' ').'</i><br />';
+        $emsg.='Unbekannter Befehl: <i>'.htmlspecialchars(join(' ',$lines[$i])).'</i><br />';
       break;
     }
   }
@@ -451,12 +451,12 @@ $local2=$local;
 $s=$remote['di']; if($s!='' && (int)$remote['dt']>time()) $remote[$s]=0;
 $s=$local['di']; if($s!='' && (int)$local['dt']>time()) $local[$s]=0;
 
-// Berechnet einen Verteidigungswert. $sum sind die Item-Keys von $remote, $factor der Multiplikator.
-function getDefend($sum,$factor) {
+// Berechnet einen Verteidigungswert: Summe aus Item-Key => Faktor von $remote.
+// (Ersetzt das frühere eval() der Formel, z.B. '($remote[av]+$remote[fw])*25'.)
+function getDefend($terms) {
   global $remote;
   $x=0;
-  foreach($sum as $k) $x+=(float)$remote[$k];
-  $x*=$factor;
+  foreach($terms as $k=>$factor) $x+=(float)$remote[$k]*$factor;
   if((int)$remote['blocked']>time()) $x=$x*0.8;
   return $x;
 }
@@ -495,7 +495,7 @@ function getsuccess($attack,$defend,$margin=50) {
 }
 
 if($scan==1) { // ------------ SCAN ------------
-  $defend=getDefend(array('ids','fw'),10);
+  $defend=getDefend(array('ids'=>10,'fw'=>10));
   #echo 'defend='.$defend;
   $attack=getAttack(array('ips'=>20,'mk'=>1));
   $tmp=getsuccess($attack,$defend,75);
@@ -536,7 +536,7 @@ if($scan==1) { // ------------ SCAN ------------
   function deactivate($key) {
     global $STYLESHEET, $REMOTE_FILES_DIR, $DATADIR, $remote,$local,$target,$local2,$remote2;
     global $msg,$success,$noticed,$usr,$usrid;
-    $defend=getDefend(array('ids','av','fw'),15);
+    $defend=getDefend(array('ids'=>15,'av'=>15,'fw'=>15));
     $attack=getAttack(array('sdk'=>16,'mk'=>16,'ips'=>16));
     $tmp=getsuccess($attack,$defend,45);
     $success=$tmp['success']; $noticed=$tmp['noticed'];
@@ -574,7 +574,7 @@ if($scan==1) { // ------------ SCAN ------------
   }
   switch($opt) {
     case 'DEFACEMENT': // ------------ DEFACEMENT ------------
-        $defend=getDefend(array('fw','av'),12);
+        $defend=getDefend(array('fw'=>12,'av'=>12));
         $attack=getAttack(array('ips'=>15,'sdk'=>10));
         $tmp=getsuccess($attack,$defend,30);
         $success=$tmp['success']; $noticed=$tmp['noticed'];
@@ -589,7 +589,7 @@ if($scan==1) { // ------------ SCAN ------------
           $code=randomx(10);
           file_put($DATADIR.'/tmp/defacement_'.$code.'.txt',$remote['owner']);
           $u=getuser($remote['owner']);
-          $text=htmlspecialchars($u['text']);
+          $text=htmlspecialchars((string)$u['infotext']);
           echo '<span style="color:green;"><b>Angriff erfolgreich!</b></span>
 <b>Du kannst jetzt die Beschreibung &auml;ndern:</b>
 <form action="battle.htn?sid='.$sid.'&a=chtext&code='.$code.'"  method="post">
@@ -617,7 +617,7 @@ if($scan==1) { // ------------ SCAN ------------
 
         break;
     case 'TRANSFER': // ------------ TRANSFER ------------
-      $defend=getDefend(array('av','ids'),20);
+      $defend=getDefend(array('av'=>20,'ids'=>20));
       $attack=getAttack(array('sdk'=>20,'mk'=>20));
       $tmp=getsuccess($attack,$defend,95);
       if($local['ips']<=$remote['ids']) { $success=0; $noticed=1; }
@@ -645,7 +645,7 @@ if($scan==1) { // ------------ SCAN ------------
         $credits=floor($remote['credits']/$quo);
         if(getmaxbb($local)<$local['credits']+$credits) {
           $credits=getmaxbb($local)-$local['credits'];
-          if($credits==0) { echo 'Dein BucksBunker ist voll! Es kann nichts geklaut werden!';
+          if($credits<=0) { echo 'Dein BucksBunker ist voll! Es kann nichts geklaut werden!';
             echo '</p></div></div>'; createlayout_bottom(); exit; }
         }
         $remote2['credits']-=$credits;
@@ -654,7 +654,7 @@ if($scan==1) { // ------------ SCAN ------------
           db_query('UPDATE pcs SET credits=\''.db_escape($remote2['credits']).'\' WHERE id='.db_escape($remote2['id']).';');
           db_query('UPDATE pcs SET credits=\''.db_escape($local['credits']).'\' WHERE id='.db_escape($local['id']).';');
         }
-        echo '<span style="color:green;"><b>Der Angriff war erfolgreich! Du hast $credits Credits geklaut!</b></span><br /><br />';
+        echo '<span style="color:green;"><b>Der Angriff war erfolgreich! Du hast '.$credits.' Credits geklaut!</b></span><br /><br />';
         $s='Von deinem Rechner 10.47.'.$remote['ip'].' ('.$remote['name'].') wurden '.$credits.' Credits geklaut!<br />';
       } else {
         echo '<span style="color:red;"><b>Der Angriff war NICHT erfolgreich!</b></span><br /><br />';
@@ -685,8 +685,8 @@ if($scan==1) { // ------------ SCAN ------------
   function smash($key) {
     global $STYLESHEET, $REMOTE_FILES_DIR, $DATADIR, $remote,$local,$target,$local2,$remote2;
     global $cpu_levels,$ram_levels,$msg,$success,$noticed,$usr,$usrid;
-    $defend=getDefend('($remote[av]+$remote[fw])*25');
-    $attack=getAttack('($local[sdk]+$local[mk])*30');
+    $defend=getDefend(array('av'=>25,'fw'=>25));
+    $attack=getAttack(array('sdk'=>30,'mk'=>30));
     $tmp=getsuccess($attack,$defend,45);
     $success=$tmp['success']; $noticed=$tmp['noticed'];
 
@@ -748,8 +748,8 @@ if($scan==1) { // ------------ SCAN ------------
     no_('bes1');
   }
 } elseif($block==1) {  // ------------ REMOTE BLOCK ------------
-  $defend=getDefend('$remote[ids]*10+$remote[av]*15');
-  $attack=getAttack('$local[sdk]*20+$local[mk]*10');
+  $defend=getDefend(array('ids'=>10,'av'=>15));
+  $attack=getAttack(array('sdk'=>20,'mk'=>10));
   $tmp=getsuccess($attack,$defend,45);
   $success=$tmp['success']; $noticed=$tmp['noticed'];
   if($local['cpu']<=$remote['cpu']) { $success=0; $noticed=1; }
@@ -790,8 +790,8 @@ if($scan==1) { // ------------ SCAN ------------
   $local2['lrh']=$ts;
   db_query('UPDATE pcs SET lrh=\''.db_escape($ts).'\' WHERE id='.db_escape($pc['id']).';');
   
-  $defend=getDefend('$remote[av]*2+$remote[fw]*2+$remote[ids]*2+$remote[cpu]+$remote[ram]/2');
-  $attack=getAttack('$local[sdk]+$local[mk]+$local[cpu]+$local[ram]+$local[ips]+$local[rh]*2');
+  $defend=getDefend(array('av'=>2,'fw'=>2,'ids'=>2,'cpu'=>1,'ram'=>0.5));
+  $attack=getAttack(array('sdk'=>1,'mk'=>1,'cpu'=>1,'ram'=>1,'ips'=>1,'rh'=>2));
   $tmp=getsuccess($attack,$defend,20); # Toleranz 20
   $success=$tmp['success']; $noticed=$tmp['noticed'];
   $tmp=getsuccess($attack,$defend,5); # Toleranz 5
@@ -913,7 +913,7 @@ $i=@file_get($fn);
 $u=getuser($i);
 @unlink($fn);
 if($u['name']!='') {
-  $s=addslashes(($_POST['text'] ?? ''));
+  $s=($_POST['text'] ?? '');
   if(strlen($s)>1024) $s=substr($s,0,1024);
   db_query('UPDATE users SET infotext=\''.db_escape($s).'\' WHERE id='.db_escape($u['id']));
   header('Location: user.htn?a=info&user='.$i.'&sid='.$sid);

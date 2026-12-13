@@ -3,7 +3,7 @@
 #if(substr_count($_SERVER['HTTP_HOST'],'.')>1) { header('Location: http://htnsrv.org/pub.htn'); exit; }
 
 define('IN_HTN',1);
-$starttime=microtime();
+$starttime=microtime(true);
 include_once 'gres.php';
 include_once 'layout.php';
 
@@ -16,7 +16,7 @@ if($action=='') $action=($_REQUEST['a'] ?? '');
 if($action=='') $action=($_REQUEST['m'] ?? '');
 if($action=='') $action=($_REQUEST['d'] ?? '');
 
-function showdoc($te='',$fn) {
+function showdoc($te,$fn) {
 if($te!='') $x=' - '.$te;
 createlayout_top('HackTheNet'.$x);
 $x='data/pubtxt/'.$fn;

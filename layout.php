@@ -53,7 +53,8 @@ echo '</body>
 function createlayout_top($title='HackTheNet', $nomenu=false, $pads=true)
 {
 global $usr, $javascript, $STYLESHEET, $bodytag, $localhost, $FILE_REQUIRES_PC, $pc, $pcid;
-if ($usr['sid']!='') $sid='&amp;sid='.$usr['sid'];
+$sid=''; $ads='';
+if (is_array($usr) && ($usr['sid'] ?? '')!='') $sid='&amp;sid='.$usr['sid'];
 $stylesheet=$STYLESHEET;
 if(@is_dir('styles/'.$stylesheet)==false || $stylesheet=='') $stylesheet='crystal';
 
@@ -78,6 +79,7 @@ if ($sid!='')
 
     menu_entry('game.htn?m=start'.$sid, '&Uuml;bersicht', '&Uuml;bersicht &uuml;ber alles Wichtige auf einen Blick.');
 
+    $hw='';
     if ($usr['newmail']>0)
     {
       $hw=($usr['newmail']==1 ? '' : 's');
@@ -143,10 +145,11 @@ echo '</ul>
 function createlayout_bottom()
 {
 global $starttime;
+$time='';
 if($starttime>0)
 {
   $time=(float)calc_time($starttime,0,10);
-  if($t<1) $time=number_format($time*1000,1,'.',',').' ms';
+  if($time<1) $time=number_format($time*1000,1,'.',',').' ms';
   else $time=number_format($time,2,',','.').' s';
 }
   $time2=nicetime3(0,'');

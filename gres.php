@@ -48,6 +48,7 @@ foreach($_GET as $bez=>$val) $_GET[$bez]=rem_esc_chars($val);
 foreach($_REQUEST as $bez=>$val) $_REQUEST[$bez]=rem_esc_chars($val);
 reset($_POST); reset($_REQUEST); reset($_GET); */
 
+$notif='';
 if ( file_exists('data/mysql-backup-prepare.txt')== true ) {
   $notif='<div class="work">
 <h3>Server-Arbeiten</h3>
@@ -177,6 +178,7 @@ function rem_esc_chars($s) {
 
    function file_get($filename) { //----------- File Get -----------------
        global $STYLESHEET, $REMOTE_FILES_DIR, $DATADIR;
+       $fdata = '';
        $file = @fopen($filename, 'r');
        if ($file) {
            if ($fsize = @filesize($filename)) {
@@ -191,7 +193,7 @@ function rem_esc_chars($s) {
 
    function file_put($filename,$strContent) { //----------- File Put -----------------
         global $STYLESHEET, $REMOTE_FILES_DIR, $DATADIR;
-       $fpms=(int)@fileperms($filename); if($fpms<666 && $fmps!=0) @chmod($filename,0666);
+       $fpms=(int)@fileperms($filename); if($fpms<666 && $fpms!=0) @chmod($filename,0666);
        if(strlen($strContent)<1) { @unlink($filename); return true; }
        $file = @fopen($filename, 'w+');
        if($file) {
@@ -199,7 +201,7 @@ function rem_esc_chars($s) {
            fclose($file);
            $r=true;
        } else $r=false;
-  $fpms=(int)@fileperms($filename); if($fpms<666 && $fmps!=0) @chmod($filename,0666);
+  $fpms=(int)@fileperms($filename); if($fpms<666 && $fpms!=0) @chmod($filename,0666);
   return $r;
    }
 
@@ -268,17 +270,16 @@ return htn_strftime('%d.%m.'.$zw.'%H:%M',$ts);
 }
 
 function calc_time($start,$end=0,$precision=4) { //------------------------- Calc Time -------------------------------
-if($end==0) $end=microtime();
-list($startmsec,$startsec)=explode(' ',$start);
-list($endmsec,$endsec)=explode(' ',$end);
-$runtime=($endsec+$endmsec)-($startsec+$startmsec);
+if($end==0) $end=microtime(true);
+$runtime=(float)$end-(float)$start;
 if($precision>0) return round($runtime,$precision);
 else return $runtime;
 }
 
 function getfilecount($verz) { //------------------------- Get File Count -------------------------------
 $cnt=0;
-$h=opendir($verz);
+$h=@opendir($verz);
+if(!$h) return 0;
 while($fn=readdir($h)) {
 if(is_file($verz.'/'.$fn)) $cnt++;
 }
@@ -369,6 +370,7 @@ global $cpu_levels, $ram_levels;
 
 
 function GetIP() { //------------------------- Get IP -------------------------------
+$proxy=''; # PHP 8: Variablen initialisieren
 if(($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '')) {
   if(($_SERVER['HTTP_CLIENT_IP'] ?? '')) { $proxy=($_SERVER['HTTP_CLIENT_IP'] ?? ''); } else { $proxy=($_SERVER['REMOTE_ADDR'] ?? ''); }
   $ip = ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
@@ -430,6 +432,7 @@ if($stage>0) {
 
 function cleardir($verz) { // ----------------- CLEAR DIR ----------------
 $h=@opendir($verz);
+if(!$h) return;
 while($fn=@readdir($h)) {
   if(@is_file($verz.'/'.$fn)) {
     @unlink($verz.'/'.$fn);
@@ -544,7 +547,8 @@ return db_fetch_assoc($r);
 
 function GetOnlineUserCnt($server) {
 $cnt=0;
-$h=opendir('data/login');
+$h=@opendir('data/login');
+if(!$h) return 0;
 while($fn=readdir($h)) {
 if(is_file('data/login/'.$fn) && substr($fn,0,1)==$server && substr_count($fn,'lock')==0) $cnt++;
 }
@@ -592,11 +596,8 @@ global $bucks;
     $pc['credits']+=$plus;
     $max=getmaxbb($pc);
     if($pc['credits']>$max) {
-      $c=getcluster($usr['cluster']);
-      if($c!==false) {
-        $credits=$c['money']+($pc['credits']-$max);
-        db_query('UPDATE clusters SET money='.db_escape($credits).' WHERE id=\''.db_escape($usr['cluster']).'\'');
-      }
+      # Hinweis: Im Original war $usr hier nie definiert, daher wurde der
+      # Überschuss nie an die Clusterkasse überwiesen. Das Verhalten bleibt so.
       $pc['credits']=$max;
     }
     db_query('UPDATE pcs SET credits=\''.db_escape($pc['credits']).'\', lmupd=\''.time().'\' WHERE id=\''.db_escape($pcid).'\'');

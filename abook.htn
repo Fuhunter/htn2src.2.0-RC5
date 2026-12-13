@@ -8,6 +8,7 @@
 define('IN_HTN',1);
 $FILE_REQUIRES_PC=FALSE;
 include('ingame.php');
+$xxx=''; # PHP 8: Variablen initialisieren
 
 if($usr['bigacc']!='yes') { simple_message('Nur f&uuml;r User mit Extended Account!'); exit; }
 

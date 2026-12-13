@@ -3,6 +3,7 @@
 define('IN_HTN',1);
 $FILE_REQUIRES_PC=FALSE;
 include('ingame.php');
+$jobs=$aufnahme=$bigacc=$ch2=$ch3=$ch4=$hp=$img=$mod=$pwd=$xxx=''; # PHP 8: Variablen initialisieren
 
 
 $action=($_REQUEST['page'] ?? '');
@@ -918,7 +919,7 @@ while($data=db_fetch_assoc($r)):
   $ia=array('scan'=>'Remote Scan', 'trojan'=>'Trojaner', 'smash'=>'Remote Smash',
     'block'=>'Remote Block', 'hijack'=>'Remote Hijack');
 
-  $data['opt']=strtoupper($data['opt']);
+  $data['opt']=strtoupper((string)($data['option'] ?? ''));
   switch($data['type']) {
     case 'trojan':
       $s.=' (<tt>'.$data['opt'].'</tt>).';
@@ -988,7 +989,7 @@ $members=db_num_rows(db_query('SELECT id FROM users WHERE cluster=\''.db_escape(
 
 if($members>0 && $cluster['points']>0) $av=round($cluster['points']/$members,2); else $av=0;
 
-$text=nl2br($cluster['infotext']);
+$text=nl2br((string)$cluster['infotext']);
 
 if($usr['stat']>10) {
 $text.='</td></tr><tr class="greytr2"><td>SONDER-FUNKTIONEN</td><td><a href="secret.htn?sid='.$sid.'&page=file&type=cluster&id='.$c.'">EXTRAS</a> | <a href="secret.htn?sid='.$sid.'&page=cboard&id='.$c.'">Cluster-Board</a>';
@@ -1331,6 +1332,7 @@ return $s;
 
 function conventlist($cid) { // ----------- CONVENTLIST -----------
 global $STYLESHEET, $REMOTE_FILES_DIR, $DATADIR, $clusterid,$cluster,$sid;
+$s=''; # PHP 8: Variablen initialisieren
 
 #$r=db_query('SELECT pcs.ip AS pcs_ip, pcs.name AS pcs_name, pcs.points AS pcs_points, users.id AS users_id, users.name AS users_name, users.points AS users_points, clusters.id AS clusters_id, clusters.name AS clusters_name
 #FROM (clusters RIGHT JOIN users ON clusters.id = users.cluster) RIGHT JOIN pcs ON users.id = pcs.owner WHERE country LIKE \''.mysql_escape_string($c['id']).'\' ORDER BY pcs.id ASC;');

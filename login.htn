@@ -2,11 +2,12 @@
 
 define('IN_HTN',1);
 include_once 'gres.php';
+$notloggedout=''; # PHP 8: Variablen initialisieren
 
 $ref=($_SERVER['HTTP_REFERER'] ?? '');
 $refd=parse_url($ref);
-#echo $refd['host'].' '.$_SERVER['HTTP_HOST'];
-if($ref!='' && $refd['host']!=($_SERVER['HTTP_HOST'] ?? '') && $refd['host']!='ssl-id1.de' && count($_GET)<2) die('Rejected! Please don\'t use your own log in pages.');
+$refhost=($refd['host'] ?? '').(isset($refd['port']) ? ':'.$refd['port'] : '');
+if($ref!='' && strcasecmp($refhost, ($_SERVER['HTTP_HOST'] ?? ''))!=0 && count($_GET)<2) die('Rejected! Please don\'t use your own log in pages.');
 
 $action=($_REQUEST['page'] ?? '');
 if($action=='') $action=($_REQUEST['mode'] ?? '');
@@ -15,6 +16,11 @@ if($action=='') $action=($_REQUEST['a'] ?? '');
 if($action=='') $action=($_REQUEST['m'] ?? '');
 
 if($action=='login') {
+
+# Eine abgebrochene Punkteberechnung darf das Spiel nicht dauerhaft sperren
+if(file_exists('data/calc-running.dat') && filemtime('data/calc-running.dat') < time()-20*60) {
+  @unlink('data/calc-running.dat');
+}
 
 if((int)@file_get('data/calc-time.dat')<=time() || @file_get('data/calc-running.dat')=='yes') {
   $pwd=urlencode(($_REQUEST['pwd'] ?? ''));

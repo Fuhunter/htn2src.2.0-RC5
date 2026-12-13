@@ -281,6 +281,7 @@ return $text;
 
 function showform($action='addthread') { // ---------------------------- SHOW FORM -----------------------
 global $STYLESHEET, $REMOTE_FILES_DIR, $DATADIR, $sid,$usrid,$pcid,$usr,$cluster;
+$t=''; # PHP 8: Variablen initialisieren
 
 if($action=='addreply') $xval='Antwort'; else $xval='';
 echo '<form method="post" name="formular" action="cboard.htn?sid='.$sid.'&amp;a='.$action.'">

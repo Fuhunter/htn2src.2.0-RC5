@@ -3,6 +3,7 @@
 define('IN_HTN',1);
 $FILE_REQUIRES_PC=TRUE;
 include('ingame.php');
+$cssid=$mmstat=$op=$ord=$rhinfo=$transfer=''; $cnt=$newtotal=$number=0; # PHP 8: Variablen initialisieren
 
 $action=($_REQUEST['page'] ?? '');
 if($action=='') $action=($_REQUEST['mode'] ?? '');
@@ -40,7 +41,7 @@ if($server == 1) {
 
 
 $c=getcluster($usr['cluster']);
-if($c['notice']!='') {
+if($c!==false && $c['notice']!='') {
   $info.=infobox('Cluster-Info','overview-cluster',nl2br($c['notice']),'id');
 }
 #$info.=infobox('<b>ACHTUNG:</b> Multis keine Chance! Wer mehrere Accounts besitzt, wird gnadenlos gel&ouml;scht.');
@@ -132,7 +133,7 @@ echo '<div id="overview-ranking">
 <p>Du besitzt im Moment <strong>'.$usr['points'].' Punkte</strong>, aufgeteilt auf <strong>'.$pccnt.' Computer</strong>. Damit bist du auf dem <strong>'.$usr['rank'].'. Platz</strong> in der Gesamtwertung.</p>
 <p><a href="ranking.htn?m=ranking&amp;sid='.$sid.'">Gehe zur Rangliste</a></p>';
 if ($c!==false) {
-  $c['points']=number_format($c['points'], 0, ',', '.');
+  $c['points']=number_format((float)$c['points'], 0, ',', '.');
   echo '<p>Dein Cluster besitzt <strong>'.$c['points'].' Punkte</strong>. Damit ist dein Cluster auf dem <strong>'.$c['rank'].'. Platz</strong> in der Gesamtwertung.</p>
 <p><a href="ranking.htn?m=ranking&amp;type=cluster&amp;sid='.$sid.'">Gehe zur Cluster-Rangliste</a></p>';
 }
@@ -261,9 +262,9 @@ case 'item': // ----------------------------------- ITEM -----------------------
 if($pc['blocked']>time()) { exit; }
 
 $item=($_REQUEST['item'] ?? '');
-if(isavailh($item,$pc)!=true && $pc[$item] < 1) exit;
+if(isavailh($item,$pc)!=true && ($pc[$item] ?? 0) < 1) exit;
 createlayout_top('HackTheNet - Deine Computer');
-$val=$pc[$item];
+$val=($pc[$item] ?? 0);
 if($item=='ram') $val=$ram_levels[$val];
 elseif($item=='cpu') $val=$cpu_levels[$val];
 else if(strlen((string)$val)==1) $val=$val.'.0';
@@ -656,7 +657,7 @@ if($ext)
 }
 else
 {
-  $sql=db_query('SELECT id,name,ip,country,points,credits,rh,lrh FROM pcs WHERE owner='.db_escape($usr['id']).$ord.';');
+  $sql=db_query('SELECT id,name,ip,country,points,credits,rh,lrh,mk,lan,la,ram,lan,sdk FROM pcs WHERE owner='.db_escape($usr['id']).$ord.';');
 }
 while($x=db_fetch_assoc($sql)):
     #$list.=$x['id'].',';
@@ -862,7 +863,7 @@ $text='';
 switch($type) {
 case 'user':
   $recip_usr=getuser($recip['owner']);
-  if($recip_user['id']==$usrid) $ownerinfo='dir selber'; else
+  if($recip_usr['id']==$usrid) $ownerinfo='dir selber'; else
   $ownerinfo='<a class=il href="user.htn?m=info&user='.$recip['owner'].'&sid='.$sid.'" target="_blank">'.$recip_usr['name'].'</a>';
   $text.='<b>Hiermit werden '.$credits.' Credits an den Rechner 10.47.'.$recip['ip'].', der '.$ownerinfo.' geh&ouml;rt, &uuml;berwiesen.</b><br /><br />';
   if($pc['country']==$recip['country']) {
@@ -996,7 +997,7 @@ foreach($countrys as $ctry)
 
 $listpage=($_REQUEST['listpage'] ?? '');
 if($listpage<1 || $listpage>4) $listpage=1;
-$r=db_query('SELECT pcs.ip AS pcs_ip, pcs.name AS pcs_name, pcs.points AS pcs_points, users.id AS users_id, users.name AS users_name, users.points AS users_points, clusters.id AS clusters_id, clusters.name AS clusters_name FROM (clusters RIGHT JOIN users ON clusters.id = users.cluster) RIGHT JOIN pcs ON users.id = pcs.owner WHERE country LIKE \''.db_escape($c['id']).'\' ORDER BY pcs.id ASC;');
+$r=db_query('SELECT pcs.id AS pcs_id, pcs.ip AS pcs_ip, pcs.name AS pcs_name, pcs.points AS pcs_points, users.id AS users_id, users.name AS users_name, users.points AS users_points, clusters.id AS clusters_id, clusters.name AS clusters_name FROM (clusters RIGHT JOIN users ON clusters.id = users.cluster) RIGHT JOIN pcs ON users.id = pcs.owner WHERE country LIKE \''.db_escape($c['id']).'\' ORDER BY pcs.id ASC;');
 $anz=db_num_rows($r);
 $pages=ceil($anz*(4/256)); $plist='';
 for($i=1;$i<=$pages;$i++) {

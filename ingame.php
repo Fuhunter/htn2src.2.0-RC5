@@ -1,6 +1,6 @@
 <?php
 
-$starttime=microtime();
+$starttime=microtime(true);
 
 if ( !defined('IN_HTN') )
 {
@@ -404,11 +404,14 @@ function getmaxmails($box) {  //---------------- GET MAX MAILS ----------------
 
 function is_pc_attackable($pcdat) //---------------- IS PC ATTACKABLE ? ----------------
 {
-  $xdefence = $pcdat['fw'] + $pcdat['av'] + $pcdat['ids']/2;
+  $xdefence = (float)$pcdat['fw'] + (float)$pcdat['av'] + (float)$pcdat['ids']/2;
   $rscan = (int)(isavailh('scan',$pcdat));
   # ^^ 0 <= $xdefence <= 25 ^^
   #echo '<br />xdefence='.$xdefence.' min='.MIN_ATTACK_XDEFENCE.' scan='.(int)(isavailh('scan',$pcdat));
-  if( count(explode(',',$owner['pcs'])) < 2 && (
+  # Im Original war $owner hier nie definiert, die Anzahl der PCs des Besitzers
+  # zählte also immer als 1. Dieses Verhalten bleibt erhalten.
+  $owner_pc_count = 1;
+  if( $owner_pc_count < 2 && (
       ($xdefence<=MIN_ATTACK_XDEFENCE && isavailh('scan',$pcdat)==false)
   ))
   {

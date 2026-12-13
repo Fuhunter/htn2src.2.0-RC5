@@ -3,6 +3,7 @@
 define('IN_HTN',1);
 $FILE_REQUIRES_PC=FALSE;
 include('ingame.php');
+$link_inbox=$link_sysmsgs=''; # PHP 8: Variablen initialisieren
 
 $javascript='
 <script type="text/javascript">
@@ -75,6 +76,7 @@ function maillist($boxid) { // ------------------------- MAIL LIST -------------
 
 function newmailform($recip='',$subject='',$text='',$xnl2br=true) { // -------- NEW MAIL FORM -----------
 global $STYLESHEET, $REMOTE_FILES_DIR, $DATADIR, $sid, $usrid, $usr;
+$bigacc=''; # PHP 8: Variablen initialisieren
 if($text!='') $text=mail_format_text($text,$xnl2br);
 if($subject!='')  $subject=mail_format_text($subject);
 if($text=='' && $usr['sig_mails']!='') $text="\n\n\n\n".$usr['sig_mails'];
@@ -562,7 +564,7 @@ if(!check_email($email)) $e.='Bitte eine g&uuml;ltige Email-Adresse angeben!'."\
 if($subject=='') $e.='Bitte einen Betreff f&uuml;r die Email eingeben!'."\n";
 if(!(($_REQUEST['in'] ?? '')=='yes' || ($_REQUEST['out'] ?? '')=='yes' || ($_REQUEST['arc'] ?? '')=='yes')) $e.='Bitte mindestens einen Ordner ausw&auml;hlen!'."\n";
 if($e!='') {
-echo '<div class=error>'.$e.'</div>'; site_footer(); exit;
+echo '<div class="error"><h3>Fehler</h3><p>'.nl2br($e).'</p></div></div></div>'; createlayout_bottom(); exit;
 }
 $code=randomx(10);
 file_put($DATADIR.'/tmp/mail_transmit_'.$code.'.txt',$email."\x0b".$subject."\x0b".($_REQUEST['in'] ?? '')."\x0b".($_REQUEST['out'] ?? '')."\x0b".($_REQUEST['arc'] ?? ''));

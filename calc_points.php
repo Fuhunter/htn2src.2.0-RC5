@@ -5,17 +5,19 @@ if ( !defined('IN_HTN') )
   die('Hacking attempt');
 }
 
-$starttime=microtime();
+$starttime=microtime(true);
 
 ignore_user_abort(0);
 set_time_limit(1200);
 
 file_put('data/calc-running.dat','yes');
-file_put('data/calc-time.dat',time()+UPDATE_INTERVAL);
+if(!file_put('data/calc-time.dat',time()+UPDATE_INTERVAL)) {
+  error_log('HTN: data/calc-time.dat ist nicht beschreibbar - das Verzeichnis data/ muss für den Webserver beschreibbar sein!');
+}
 file_put('data/calc-stat.dat','gerade angefangen');
 
 file_put('data/upgr_SALT.dat', randomx(6));
-chmod('data/upgr_SALT.dat', 0777);
+@chmod('data/upgr_SALT.dat', 0666);
 
 function server_update_points($server) {
 
@@ -32,6 +34,7 @@ $clusters=array();
 #db_query('UPDATE pcs SET owner_name=\'\', owner_points=0, owner_cluster=0, owner_cluster_code=\'\';');
 
 $current=0;
+$rank=array();
 $u_result=db_query('SELECT * FROM users');
 $total=db_num_rows($u_result);
 while($user=db_fetch_assoc($u_result)):
@@ -63,6 +66,7 @@ while($user=db_fetch_assoc($u_result)):
   if($c!='' && $c!=0) {
     #$r=db_query('SELECT id FROM clusters WHERE id=\''.mysql_escape_string($c).'\' LIMIT 1');
     #if(mysql_num_rows($r)>0) {
+      if(!isset($clusters['c'.$c])) $clusters['c'.$c]=array('points'=>0,'members'=>0,'pcs'=>0);
       $clusters['c'.$c]['points']+=$upoints;
       $clusters['c'.$c]['members']+=1;
       $clusters['c'.$c]['pcs']+=$pc_cnt;
