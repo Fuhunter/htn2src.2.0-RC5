@@ -10,6 +10,9 @@ jobs:
     env:
       # Passwort der mitgelieferten Admin-/Test-Accounts (docker/02-admin-password.sh)
       HTN_ADMIN_PASSWORD: htn-ci-admin
+      # Mails (Passwort vergessen) in eine Datei im Web-Container statt verschicken
+      HTN_MAIL_LOG: /tmp/htn-mail.log
+      HTN_MAIL_CMD: docker compose exec -T web cat /tmp/htn-mail.log
     steps:
       - uses: actions/checkout@v4
 
